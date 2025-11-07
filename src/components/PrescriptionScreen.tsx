@@ -1,24 +1,7 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { Textarea } from './ui/textarea';
-import { Badge } from './ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
-import { 
-  Pill, 
-  Plus, 
-  Trash2, 
-  FileText, 
-  Send, 
-  User,
-  Clock,
-  TestTube,
-  Download
-} from 'lucide-react';
 import { Screen } from '../App';
 
 interface PrescriptionScreenProps {
@@ -31,519 +14,170 @@ interface Medication {
   dosage: string;
   frequency: string;
   duration: string;
-  instructions: string;
   quantity: number;
 }
 
-interface LabTest {
-  id: string;
-  name: string;
-  category: string;
-  instructions: string;
-  urgent: boolean;
-}
-
-interface Prescription {
-  patientId: string;
-  patientName: string;
-  medications: Medication[];
-  labTests: LabTest[];
-  notes: string;
-  followUpDate?: string;
-}
-
 export function PrescriptionScreen({ onNavigate }: PrescriptionScreenProps) {
-  const [prescription, setPrescription] = useState<Prescription>({
-    patientId: '1',
-    patientName: 'Nguyễn Văn A',
-    medications: [],
-    labTests: [],
-    notes: '',
-    followUpDate: ''
-  });
-
-  const [showMedicationDialog, setShowMedicationDialog] = useState(false);
-  const [showLabTestDialog, setShowLabTestDialog] = useState(false);
-  const [currentMedication, setCurrentMedication] = useState<Medication>({
-    id: '',
+  const [medications, setMedications] = useState<Medication[]>([]);
+  const [currentMed, setCurrentMed] = useState({
     name: '',
     dosage: '',
     frequency: '',
     duration: '',
-    instructions: '',
-    quantity: 0
+    quantity: ''
   });
-  const [currentLabTest, setCurrentLabTest] = useState<LabTest>({
-    id: '',
-    name: '',
-    category: '',
-    instructions: '',
-    urgent: false
-  });
-
-  const commonMedications = [
-    'Paracetamol 500mg',
-    'Ibuprofen 400mg',
-    'Amoxicillin 500mg',
-    'Omeprazole 20mg',
-    'Loratadine 10mg',
-    'Metformin 500mg',
-    'Amlodipine 5mg',
-    'Simvastatin 20mg'
-  ];
-
-  const labTestCategories = [
-    'Huyết học',
-    'Sinh hóa máu',
-    'Nước tiểu',
-    'Vi sinh',
-    'Nội tiết',
-    'Miễn dịch',
-    'Hình ảnh học'
-  ];
-
-  const commonLabTests = {
-    'Huyết học': ['Công thức máu', 'Tốc độ máu lắng', 'Thời gian đông máu'],
-    'Sinh hóa máu': ['Glucose', 'Creatinine', 'ALT/AST', 'Cholesterol'],
-    'Nước tiểu': ['Tổng phân tích nước tiểu', 'Protein niệu', 'Vi khuẩn niệu'],
-    'Hình ảnh học': ['X-quang ngực', 'Siêu âm bụng', 'CT não', 'MRI cột sống']
-  };
 
   const addMedication = () => {
-    if (currentMedication.name && currentMedication.dosage) {
-      const newMedication = {
-        ...currentMedication,
-        id: Date.now().toString()
-      };
-      setPrescription(prev => ({
-        ...prev,
-        medications: [...prev.medications, newMedication]
-      }));
-      setCurrentMedication({
-        id: '',
-        name: '',
-        dosage: '',
-        frequency: '',
-        duration: '',
-        instructions: '',
-        quantity: 0
-      });
-      setShowMedicationDialog(false);
+    if (!currentMed.name || !currentMed.dosage) {
+      alert('Vui lòng nhập tên thuốc và liều lượng');
+      return;
     }
-  };
 
-  const addLabTest = () => {
-    if (currentLabTest.name && currentLabTest.category) {
-      const newLabTest = {
-        ...currentLabTest,
-        id: Date.now().toString()
-      };
-      setPrescription(prev => ({
-        ...prev,
-        labTests: [...prev.labTests, newLabTest]
-      }));
-      setCurrentLabTest({
-        id: '',
-        name: '',
-        category: '',
-        instructions: '',
-        urgent: false
-      });
-      setShowLabTestDialog(false);
-    }
+    const newMed: Medication = {
+      id: Date.now().toString(),
+      name: currentMed.name,
+      dosage: currentMed.dosage,
+      frequency: currentMed.frequency,
+      duration: currentMed.duration,
+      quantity: parseInt(currentMed.quantity) || 0
+    };
+
+    setMedications([...medications, newMed]);
+    setCurrentMed({ name: '', dosage: '', frequency: '', duration: '', quantity: '' });
   };
 
   const removeMedication = (id: string) => {
-    setPrescription(prev => ({
-      ...prev,
-      medications: prev.medications.filter(med => med.id !== id)
-    }));
+    setMedications(medications.filter(m => m.id !== id));
   };
 
-  const removeLabTest = (id: string) => {
-    setPrescription(prev => ({
-      ...prev,
-      labTests: prev.labTests.filter(test => test.id !== id)
-    }));
+  const handleSubmit = () => {
+    if (medications.length === 0) {
+      alert('Vui lòng thêm ít nhất 1 loại thuốc');
+      return;
+    }
+    alert('Đã lưu đơn thuốc');
+    onNavigate('dashboard');
   };
-
-  const generatePrescription = () => {
-    alert('Toa thuốc đã được tạo và gửi đến bệnh nhân!');
-  };
-
-  const renderPatientInfo = () => (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <User className="h-5 w-5" />
-          Thông tin bệnh nhân
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-2 text-sm">
-          <p><strong>Họ tên:</strong> {prescription.patientName}</p>
-          <p><strong>Ngày khám:</strong> {new Date().toLocaleDateString('vi-VN')}</p>
-          <p><strong>Bác sĩ:</strong> BS. Nguyễn Văn B</p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-
-  const renderMedicationList = () => (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="flex items-center gap-2">
-          <Pill className="h-5 w-5" />
-          Đơn thuốc
-        </CardTitle>
-        <Dialog open={showMedicationDialog} onOpenChange={setShowMedicationDialog}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="w-4 h-4 mr-2" />
-              Thêm thuốc
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Thêm thuốc vào đơn</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Tên thuốc</Label>
-                <Select value={currentMedication.name} onValueChange={(value) => 
-                  setCurrentMedication(prev => ({ ...prev, name: value }))
-                }>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Chọn thuốc" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {commonMedications.map(med => (
-                      <SelectItem key={med} value={med}>{med}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Liều dùng</Label>
-                  <Input 
-                    placeholder="1 viên"
-                    value={currentMedication.dosage}
-                    onChange={(e) => setCurrentMedication(prev => ({ ...prev, dosage: e.target.value }))}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Tần suất</Label>
-                  <Select value={currentMedication.frequency} onValueChange={(value) => 
-                    setCurrentMedication(prev => ({ ...prev, frequency: value }))
-                  }>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Tần suất" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1 lần/ngày">1 lần/ngày</SelectItem>
-                      <SelectItem value="2 lần/ngày">2 lần/ngày</SelectItem>
-                      <SelectItem value="3 lần/ngày">3 lần/ngày</SelectItem>
-                      <SelectItem value="4 lần/ngày">4 lần/ngày</SelectItem>
-                      <SelectItem value="Khi cần">Khi cần</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Thời gian dùng</Label>
-                  <Input 
-                    placeholder="7 ngày"
-                    value={currentMedication.duration}
-                    onChange={(e) => setCurrentMedication(prev => ({ ...prev, duration: e.target.value }))}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Số lượng</Label>
-                  <Input 
-                    type="number"
-                    placeholder="14"
-                    value={currentMedication.quantity}
-                    onChange={(e) => setCurrentMedication(prev => ({ ...prev, quantity: parseInt(e.target.value) || 0 }))}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Hướng dẫn sử dụng</Label>
-                <Textarea 
-                  placeholder="Uống sau ăn, với đầy đủ nước..."
-                  value={currentMedication.instructions}
-                  onChange={(e) => setCurrentMedication(prev => ({ ...prev, instructions: e.target.value }))}
-                  rows={2}
-                />
-              </div>
-
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setShowMedicationDialog(false)}>
-                  Hủy
-                </Button>
-                <Button onClick={addMedication}>
-                  Thêm thuốc
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-      </CardHeader>
-      <CardContent>
-        {prescription.medications.length === 0 ? (
-          <div className="text-center py-8">
-            <Pill className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-            <p className="text-muted-foreground">Chưa có thuốc nào được kê</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {prescription.medications.map((medication, index) => (
-              <div key={medication.id} className="p-3 border rounded-lg">
-                <div className="flex items-start justify-between">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium">{index + 1}. {medication.name}</span>
-                    </div>
-                    <div className="text-sm text-muted-foreground space-y-1">
-                      <p><strong>Liều:</strong> {medication.dosage} - {medication.frequency}</p>
-                      <p><strong>Thời gian:</strong> {medication.duration} - <strong>Số lượng:</strong> {medication.quantity}</p>
-                      {medication.instructions && (
-                        <p><strong>Hướng dẫn:</strong> {medication.instructions}</p>
-                      )}
-                    </div>
-                  </div>
-                  <Button 
-                    variant="ghost" 
-                    size="sm"
-                    onClick={() => removeMedication(medication.id)}
-                  >
-                    <Trash2 className="h-4 w-4 text-red-600" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
-
-  const renderLabTestList = () => (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="flex items-center gap-2">
-          <TestTube className="h-5 w-5" />
-          Chỉ định xét nghiệm
-        </CardTitle>
-        <Dialog open={showLabTestDialog} onOpenChange={setShowLabTestDialog}>
-          <DialogTrigger asChild>
-            <Button variant="outline">
-              <Plus className="w-4 h-4 mr-2" />
-              Thêm xét nghiệm
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Chỉ định xét nghiệm</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Loại xét nghiệm</Label>
-                <Select value={currentLabTest.category} onValueChange={(value) => 
-                  setCurrentLabTest(prev => ({ ...prev, category: value }))
-                }>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Chọn loại" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {labTestCategories.map(category => (
-                      <SelectItem key={category} value={category}>{category}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Tên xét nghiệm</Label>
-                <Select value={currentLabTest.name} onValueChange={(value) => 
-                  setCurrentLabTest(prev => ({ ...prev, name: value }))
-                }>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Chọn xét nghiệm" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {currentLabTest.category && commonLabTests[currentLabTest.category]?.map(test => (
-                      <SelectItem key={test} value={test}>{test}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Hướng dẫn</Label>
-                <Textarea 
-                  placeholder="Nhịn ăn 8 tiếng, không uống thuốc..."
-                  value={currentLabTest.instructions}
-                  onChange={(e) => setCurrentLabTest(prev => ({ ...prev, instructions: e.target.value }))}
-                  rows={2}
-                />
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="urgent"
-                  checked={currentLabTest.urgent}
-                  onChange={(e) => setCurrentLabTest(prev => ({ ...prev, urgent: e.target.checked }))}
-                  className="rounded"
-                />
-                <Label htmlFor="urgent">Cấp bách</Label>
-              </div>
-
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setShowLabTestDialog(false)}>
-                  Hủy
-                </Button>
-                <Button onClick={addLabTest}>
-                  Thêm xét nghiệm
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-      </CardHeader>
-      <CardContent>
-        {prescription.labTests.length === 0 ? (
-          <div className="text-center py-8">
-            <TestTube className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-            <p className="text-muted-foreground">Chưa có xét nghiệm nào được chỉ định</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {prescription.labTests.map((test, index) => (
-              <div key={test.id} className="p-3 border rounded-lg">
-                <div className="flex items-start justify-between">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium">{index + 1}. {test.name}</span>
-                      <Badge variant="secondary">{test.category}</Badge>
-                      {test.urgent && (
-                        <Badge variant="destructive" className="text-xs">Cấp bách</Badge>
-                      )}
-                    </div>
-                    {test.instructions && (
-                      <p className="text-sm text-muted-foreground">
-                        <strong>Hướng dẫn:</strong> {test.instructions}
-                      </p>
-                    )}
-                  </div>
-                  <Button 
-                    variant="ghost" 
-                    size="sm"
-                    onClick={() => removeLabTest(test.id)}
-                  >
-                    <Trash2 className="h-4 w-4 text-red-600" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
 
   return (
-    <div className="p-4 space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl">Kê đơn thuốc & Xét nghiệm</h1>
-        <p className="text-muted-foreground">Kê đơn thuốc và chỉ định xét nghiệm cho bệnh nhân</p>
+    <div className="p-4 max-w-6xl mx-auto">
+      <div className="mb-6">
+        <h1 className="text-xl font-semibold mb-1">Kê đơn thuốc</h1>
+        <p className="text-sm text-gray-600">Bệnh nhân: Nguyễn Văn A</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column - Patient Info */}
-        <div className="space-y-4">
-          {renderPatientInfo()}
-          
-          {/* Notes */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5" />
-                Lời dặn
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Textarea 
-                placeholder="Lời dặn và ghi chú cho bệnh nhân..."
-                value={prescription.notes}
-                onChange={(e) => setPrescription(prev => ({ ...prev, notes: e.target.value }))}
-                rows={4}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Follow-up */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Clock className="h-5 w-5" />
-                Tái khám
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <Label>Ngày tái khám</Label>
-                <Input 
-                  type="date"
-                  value={prescription.followUpDate}
-                  onChange={(e) => setPrescription(prev => ({ ...prev, followUpDate: e.target.value }))}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Right Column - Prescriptions */}
-        <div className="lg:col-span-2 space-y-6">
-          <Tabs defaultValue="medications" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="medications">Đơn thuốc</TabsTrigger>
-              <TabsTrigger value="labtests">Xét nghiệm</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="medications">
-              {renderMedicationList()}
-            </TabsContent>
-
-            <TabsContent value="labtests">
-              {renderLabTestList()}
-            </TabsContent>
-          </Tabs>
-
-          {/* Action Buttons */}
-          <div className="flex justify-between">
-            <Button variant="outline">
-              <Download className="w-4 h-4 mr-2" />
-              Xem trước
-            </Button>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => onNavigate('examination')}>
-                Quay lại khám
-              </Button>
-              <Button onClick={generatePrescription}>
-                <Send className="w-4 h-4 mr-2" />
-                Xuất toa thuốc
-              </Button>
-            </div>
+      {/* Form thêm thuốc */}
+      <div className="border rounded p-4 mb-6">
+        <h2 className="font-medium mb-3">Thêm thuốc</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-3">
+          <div>
+            <Label className="text-sm">Tên thuốc</Label>
+            <Input
+              value={currentMed.name}
+              onChange={(e) => setCurrentMed({...currentMed, name: e.target.value})}
+              placeholder="Paracetamol"
+              className="text-sm"
+            />
+          </div>
+          <div>
+            <Label className="text-sm">Liều lượng</Label>
+            <Input
+              value={currentMed.dosage}
+              onChange={(e) => setCurrentMed({...currentMed, dosage: e.target.value})}
+              placeholder="500mg"
+              className="text-sm"
+            />
+          </div>
+          <div>
+            <Label className="text-sm">Tần suất</Label>
+            <select
+              value={currentMed.frequency}
+              onChange={(e) => setCurrentMed({...currentMed, frequency: e.target.value})}
+              className="w-full border rounded px-3 py-2 text-sm"
+            >
+              <option value="">Chọn</option>
+              <option value="1 lần/ngày">1 lần/ngày</option>
+              <option value="2 lần/ngày">2 lần/ngày</option>
+              <option value="3 lần/ngày">3 lần/ngày</option>
+              <option value="Khi cần">Khi cần</option>
+            </select>
+          </div>
+          <div>
+            <Label className="text-sm">Thời gian</Label>
+            <Input
+              value={currentMed.duration}
+              onChange={(e) => setCurrentMed({...currentMed, duration: e.target.value})}
+              placeholder="7 ngày"
+              className="text-sm"
+            />
+          </div>
+          <div>
+            <Label className="text-sm">Số lượng</Label>
+            <Input
+              type="number"
+              value={currentMed.quantity}
+              onChange={(e) => setCurrentMed({...currentMed, quantity: e.target.value})}
+              placeholder="20"
+              className="text-sm"
+            />
           </div>
         </div>
+        <Button size="sm" onClick={addMedication}>+ Thêm thuốc</Button>
+      </div>
+
+      {/* Danh sách thuốc đã kê */}
+      <div className="border rounded mb-6 overflow-x-auto">
+        <h2 className="font-medium p-4 border-b">Danh sách thuốc ({medications.length})</h2>
+        {medications.length > 0 ? (
+          <table className="w-full text-sm min-w-[700px]">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-4 py-3 text-left">STT</th>
+                <th className="px-4 py-3 text-left">Tên thuốc</th>
+                <th className="px-4 py-3 text-left">Liều lượng</th>
+                <th className="px-4 py-3 text-left">Tần suất</th>
+                <th className="px-4 py-3 text-left">Thời gian</th>
+                <th className="px-4 py-3 text-left">Số lượng</th>
+                <th className="px-4 py-3 text-left"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {medications.map((med, index) => (
+                <tr key={med.id} className="border-t">
+                  <td className="px-4 py-3">{index + 1}</td>
+                  <td className="px-4 py-3 font-medium">{med.name}</td>
+                  <td className="px-4 py-3">{med.dosage}</td>
+                  <td className="px-4 py-3">{med.frequency}</td>
+                  <td className="px-4 py-3">{med.duration}</td>
+                  <td className="px-4 py-3">{med.quantity}</td>
+                  <td className="px-4 py-3">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => removeMedication(med.id)}
+                    >
+                      Xóa
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="p-8 text-center text-gray-500 text-sm">
+            Chưa có thuốc nào được kê
+          </div>
+        )}
+      </div>
+
+      {/* Buttons */}
+      <div className="flex gap-3">
+        <Button variant="outline" onClick={() => onNavigate('examination')}>
+          Quay lại
+        </Button>
+        <Button onClick={handleSubmit}>
+          Lưu đơn thuốc
+        </Button>
       </div>
     </div>
   );
